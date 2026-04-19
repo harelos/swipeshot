@@ -1,0 +1,39 @@
+{
+  "name": "swipeshot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@supabase/supabase-js": "^2.99.2",
+    "axios": "^1.13.6",
+    "bullmq": "^5.71.0",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.37.0",
+    "ioredis": "^5.10.1",
+    "lucide-react": "^0.577.0",
+    "next": "^14.2.35",
+    "openai": "^6.33.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-dropzone": "^15.0.0",
+    "react-hot-toast": "^2.6.0",
+    "replicate": "^1.4.0",
+    "stripe": "^20.4.1",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^3.4.19"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "com.swipeshot.app",
+  "appName": "SwipeShot",
+  "webDir": "out",
+  "server": {
+    "url": "https://YOUR-APP.vercel.app",
+    "cleartext": false
+  }
+}

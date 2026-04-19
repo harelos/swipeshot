@@ -1,0 +1,120 @@
+[2026-03-27T12:56:29.449Z] Photo 2 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:56:29.680Z] Photo 0 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:56:50.697Z] Photo 1 ERROR: consistent-character returned no URL
+[2026-03-27T12:57:18.053Z] Photo 1 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:57:18.065Z] Photo 2 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:57:38.149Z] Photo 0 ERROR: consistent-character returned no URL
+[2026-03-27T12:58:59.272Z] Photo 1 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:58:59.501Z] Photo 2 ERROR: Request to https://api.replicate.com/v1/predictions failed with status 429 Too Many Requests: {"detail":"Request was throttled. Your rate limit for creating predictions is reduced to 6 requests per minute with a burst of 1 requests while you have less than $5.0 in credit. Your rate limit resets in ~9s.","status":429,"retry_after":9}
+.
+[2026-03-27T12:59:21.196Z] Photo 0 ERROR: consistent-character returned no URL
+[2026-03-27T13:05:14.969Z] Photo 0 CRITICAL failure: consistent-character returned no URL
+[2026-03-27T13:05:37.121Z] Photo 1 CRITICAL failure: consistent-character returned no URL
+[2026-03-27T13:07:58.668Z] Photo 0 CRITICAL failure: consistent-character returned no URL
+[2026-03-27T13:08:23.230Z] Photo 1 CRITICAL failure: consistent-character returned no URL
+[2026-03-27T13:56:20.369Z] Photo 0 PROMPT: A vibrant outdoor scene at a bustling local market in Budapest during golden hour. The subject is standing casually by a colorful stall, wearing a light linen shirt and rolled-up chinos, holding a cam...
+[2026-03-27T13:56:48.138Z] Photo 0 CRITICAL failure: Prediction failed: 'JPG'
+Error: Prediction failed: 'JPG'
+    at Replicate.run (webpack-internal:///(rsc)/./node_modules/replicate/index.js:203:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async generateImage (webpack-internal:///(rsc)/./lib/replicateClient.js:44:24)
+    at async runGenerationPipeline (webpack-internal:///(rsc)/./app/api/generate/route.js:148:33)
+    at async POST (webpack-internal:///(rsc)/./app/api/generate/route.js:83:28)
+    at async C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\start-server.js:141:13)
+[2026-03-27T13:56:48.152Z] Photo 1 PROMPT: A serene moment in a sunlit park surrounded by autumn foliage, where the subject is sprawled on a picnic blanket with art supplies scattered around. Dressed in a cozy, oversized knit sweater and comfo...
+[2026-03-27T13:57:03.075Z] Photo 1 CRITICAL failure: Prediction failed: 'JPG'
+Error: Prediction failed: 'JPG'
+    at Replicate.run (webpack-internal:///(rsc)/./node_modules/replicate/index.js:203:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async generateImage (webpack-internal:///(rsc)/./lib/replicateClient.js:44:24)
+    at async runGenerationPipeline (webpack-internal:///(rsc)/./app/api/generate/route.js:148:33)
+    at async POST (webpack-internal:///(rsc)/./app/api/generate/route.js:83:28)
+    at async C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Users\Lenovo\Downloads\swipeshot-final\swipeshot\node_modules\next\dist\server\lib\start-server.js:141:13)
+[2026-03-27T14:01:20.808Z] Photo 0 PROMPT: A candid shot in a vibrant outdoor art market in Budapest, with colorful canvases displayed around. The subject is leaning against a rustic wooden stall, casually adjusting the lens of his camera whil...
+[2026-03-27T14:01:38.006Z] Photo 0 got base64 data, length: 62376
+[2026-03-27T14:01:39.442Z] Photo 0 SUCCESS: anon-wacofgxuucmn81g8h4/fab56775-791a-489e-8385-b34826d0df67/1774620098007-0.webp
+[2026-03-27T14:01:40.946Z] Photo 1 PROMPT: An intimate scene at a cozy riverside picnic in Budapest, surrounded by lush greenery and the gentle flow of the water. The subject is sitting on a checkered blanket, playfully arranging a selection o...
+[2026-03-27T14:02:04.286Z] Photo 1 got base64 data, length: 64820
+[2026-03-27T14:02:05.453Z] Photo 1 SUCCESS: anon-wacofgxuucmn81g8h4/fab56775-791a-489e-8385-b34826d0df67/1774620124287-1.webp
+[2026-03-27T14:29:25.190Z] Photo 0 PROMPT: Cozy indoor cafe scene, wearing a soft oversized sweater and relaxed jeans, animatedly chatting with friends over steaming mugs of coffee in warm, ambient light. Subject: Appears early 30s, average build, dark brown, medium length, wavy style, medium olive skin, short trimmed beard. Professional pho...
+[2026-03-27T14:29:43.896Z] Photo 0 got image buffer, size: 40260 bytes
+[2026-03-27T14:29:44.830Z] Photo 0 DB ERROR: Could not find the 'replicate_url' column of 'generated_photos' in the schema cache
+[2026-03-27T14:29:45.143Z] Photo 0 SUCCESS (without replicate_url column): anon-wacofgxuucmn81g8h4/27401a6d-6817-4d9b-a973-dad157baadec/1774621783897-0.webp
+[2026-03-27T14:29:45.144Z] Photo 1 PROMPT: Brightly lit indoor living room, dressed in a casual graphic tee and comfy joggers, lounging on a colorful bean bag with travel magazines scattered around, radiating a carefree vibe. Subject: Appears early 30s, average build, dark brown, medium length, wavy style, medium olive skin, short trimmed be...
+[2026-03-27T14:30:01.082Z] Photo 1 got image buffer, size: 54428 bytes
+[2026-03-27T14:30:02.397Z] Photo 1 DB ERROR: Could not find the 'replicate_url' column of 'generated_photos' in the schema cache
+[2026-03-27T14:30:02.782Z] Photo 1 SUCCESS (without replicate_url column): anon-wacofgxuucmn81g8h4/27401a6d-6817-4d9b-a973-dad157baadec/1774621801082-1.webp
+[2026-03-27T20:03:00.994Z] === GENERATE POST START ===
+[2026-03-27T20:03:01.004Z] Params: session=443b79b0-9f79-4b1c-b40d-27fccd8dbfeb, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:03:01.885Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:03:04.909Z] === GENERATE POST START ===
+[2026-03-27T20:03:04.912Z] Params: session=443b79b0-9f79-4b1c-b40d-27fccd8dbfeb, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:03:04.914Z] TURNSTILE FAILED
+[2026-03-27T20:03:07.944Z] === GENERATE POST START ===
+[2026-03-27T20:03:07.946Z] Params: session=443b79b0-9f79-4b1c-b40d-27fccd8dbfeb, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:03:07.948Z] TURNSTILE FAILED
+[2026-03-27T20:04:02.616Z] === GENERATE POST START ===
+[2026-03-27T20:04:02.620Z] Params: session=da169a00-8e3b-43d7-b21e-16c4f048f5db, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:04:02.822Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:04:05.860Z] === GENERATE POST START ===
+[2026-03-27T20:04:05.862Z] Params: session=da169a00-8e3b-43d7-b21e-16c4f048f5db, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:04:06.071Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:04:09.098Z] === GENERATE POST START ===
+[2026-03-27T20:04:09.100Z] Params: session=da169a00-8e3b-43d7-b21e-16c4f048f5db, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:04:09.301Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:04:24.449Z] === GENERATE POST START ===
+[2026-03-27T20:04:24.452Z] Params: session=3c8d1b00-ad29-4cfc-8c73-1cd2088355a6, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:04:24.694Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:04:27.719Z] === GENERATE POST START ===
+[2026-03-27T20:04:27.721Z] Params: session=3c8d1b00-ad29-4cfc-8c73-1cd2088355a6, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:04:27.978Z] TIMING CHECK FAILED: Request too fast. Please try again.
+[2026-03-27T20:04:31.009Z] === GENERATE POST START ===
+[2026-03-27T20:04:31.010Z] RATE LIMITED
+[2026-03-27T20:06:16.531Z] === GENERATE POST START ===
+[2026-03-27T20:06:16.534Z] Params: session=9a0510a7-a92c-460a-8693-2e26f3051f7d, user=anon-wac..., premium=false, revision=none
+[2026-03-27T20:06:17.128Z] Credits: tier=free, remaining=0, speed=Default
+[2026-03-27T20:06:19.350Z] Starting pipeline: 4 ref photos, tier=free
+[2026-03-27T20:06:21.719Z] Photo 0 PROMPT: A candid moment captured at a sun-drenched hiking trail, the model is dressed in a fitted moisture-wicking tank top and lightweight shorts, showcasing an athletic build. Warm golden hour light filters through the trees, illuminating the vibrant greens around, creating an adventurous yet approachable...
+[2026-03-27T20:06:38.146Z] Photo 0 got image buffer, size: 1107860 bytes
+[2026-03-27T20:06:40.471Z] Photo 0 DB ERROR: Could not find the 'replicate_url' column of 'generated_photos' in the schema cache
+[2026-03-27T20:06:40.690Z] Photo 0 SUCCESS (without replicate_url column): anon-wacofgxuucmn81g8h4/9a0510a7-a92c-460a-8693-2e26f3051f7d/1774641998147-0.webp
+[2026-03-27T20:06:40.931Z] Pipeline complete: 1 photos generated
