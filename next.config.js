@@ -5,7 +5,6 @@ const nextConfig = {
   // Static export is not needed and breaks API routes.
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: '*.supabase.co' },
     ],
     unoptimized: true,
   },

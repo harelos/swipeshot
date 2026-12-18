@@ -7,7 +7,7 @@ import PhotoUploader from '@/components/PhotoUploader'
 import AgeGate from '@/components/AgeGate'
 import { useSessionStore } from '@/store/sessionStore'
 import { apiFetch } from '@/lib/apiFetch'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 import toast from 'react-hot-toast'
 
 const GOOD_TIPS = [

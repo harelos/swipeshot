@@ -29,6 +29,11 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# Android signing remains in the owner DPAPI vault, never in the repository.
+*.jks
+*.keystore
+android/key.properties
+
 # vercel
 .vercel
 

@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { Suspense, useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Loader2, Sparkles, Camera } from 'lucide-react'
@@ -19,7 +19,7 @@ const MESSAGES = [
   "Final touches on the vibes…",
 ]
 
-export default function GeneratePage() {
+function GenerateInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const sessionId = searchParams.get('session')
@@ -172,4 +172,8 @@ export default function GeneratePage() {
       </div>
     </main>
   )
+}
+
+export default function GeneratePage() {
+  return <Suspense fallback={<div className="min-h-screen bg-bg flex items-center justify-center"><div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" /></div>}><GenerateInner /></Suspense>
 }

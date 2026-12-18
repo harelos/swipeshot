@@ -1,8 +1,9 @@
 import OpenAI from 'openai'
+import { checkIpRateLimit, verifyApiRequest } from '@/lib/apiAuth'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
-const SYSTEM = `You are Pixel, a friendly AI photo coach inside SwipeShot.
+const SYSTEM = `You are Pixel, a friendly AI photo coach inside ProfileMuse.
 Your job: learn enough about the user to generate great dating profile photos. Be fast and fun.
 
 TONE: Casual, warm. Texting, not emailing. 1-2 sentences max per message.
@@ -40,8 +41,15 @@ function detectQuickReplySet(text) {
 }
 
 export async function POST(request) {
+  const auth = verifyApiRequest(request)
+  if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status })
+  const rateLimit = checkIpRateLimit(request, 'chat')
+  if (!rateLimit.allowed) return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
   try {
     const { messages } = await request.json()
+    if (!Array.isArray(messages) || messages.length > 12 || messages.some((message) => !['user', 'assistant'].includes(message?.role) || typeof message.content !== 'string' || message.content.length > 1_000)) {
+      return Response.json({ error: 'Invalid chat request' }, { status: 400 })
+    }
 
     const openaiMessages = [
       { role: 'system', content: SYSTEM },

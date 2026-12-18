@@ -1,4 +1,4 @@
--- SwipeShot — Complete Database Schema
+-- ProfileMuse — Complete Database Schema
 -- Run this entire block in Supabase SQL Editor (once, on a fresh project)
 
 -- ─── TABLES ───────────────────────────────────────────────────────────────────
@@ -19,11 +19,9 @@ CREATE INDEX idx_device_limits_device_id ON public.device_limits(device_id);
 CREATE INDEX idx_device_limits_ip ON public.device_limits(ip_address);
 
 CREATE TABLE public.profiles (
-  id                        UUID REFERENCES auth.users(id) PRIMARY KEY,
-  email                     TEXT,
+  id                        UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email                     TEXT UNIQUE,
   tier                      TEXT DEFAULT 'free' CHECK (tier IN ('free', 'premium', 'premium_plus')),
-  stripe_customer_id        TEXT,
-  stripe_subscription_id    TEXT,
   sessions_today            INT DEFAULT 0,
   last_session_date         DATE,
   age_confirmed             BOOLEAN DEFAULT false,
@@ -38,6 +36,8 @@ CREATE TABLE public.sessions (
   personality_profile JSONB,
   photo_goal          TEXT,
   status              TEXT DEFAULT 'pending' CHECK (status IN ('pending','generating','complete','failed')),
+  owner_token_hash    TEXT,
+  owner_expires_at    TIMESTAMPTZ,
   created_at          TIMESTAMPTZ DEFAULT NOW(),
   expires_at          TIMESTAMPTZ DEFAULT NOW() + INTERVAL '24 hours'
 );

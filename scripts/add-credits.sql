@@ -1,4 +1,4 @@
--- SwipeShot — Credits System Migration
+-- ProfileMuse — Credits System Migration
 -- Run in Supabase SQL Editor
 
 -- ─── UPDATE PROFILES TABLE ─────────────────────────────────────────────────────

@@ -2,12 +2,10 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Download, Flag, X, ZoomIn, RefreshCw } from 'lucide-react'
-import { useSessionStore } from '@/store/sessionStore'
 import { apiFetch } from '@/lib/apiFetch'
 import toast from 'react-hot-toast'
 
-export default function PhotoCard({ photo, index, onRevision }) {
-  const { getUserId } = useSessionStore()
+export default function PhotoCard({ photo, index, onRevision, sessionId }) {
   const [reporting, setReporting] = useState(false)
   const [reported, setReported] = useState(false)
   const [lightbox, setLightbox] = useState(false)
@@ -17,10 +15,11 @@ export default function PhotoCard({ photo, index, onRevision }) {
   async function handleReport() {
     if (reported) return
     try {
-      await apiFetch('/api/report', {
+      const response = await apiFetch('/api/report', {
         method: 'POST',
-        body: JSON.stringify({ reporterUserId: getUserId(), contentType: 'photo', contentId: photo.id, reason: 'User reported' }),
+        body: JSON.stringify({ sessionId, contentType: 'photo', contentId: photo.id, reason: 'User reported' }),
       })
+      if (!response.ok) throw new Error('Report failed')
       setReported(true)
       setReporting(false)
       toast.success("Reported. We'll review it.")
@@ -37,7 +36,7 @@ export default function PhotoCard({ photo, index, onRevision }) {
       const blob = await res.blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `swipeshot-${index + 1}.jpg`
+      a.download = `profilemuse-${index + 1}.jpg`
       a.click()
       URL.revokeObjectURL(a.href)
     } catch {
@@ -56,7 +55,7 @@ export default function PhotoCard({ photo, index, onRevision }) {
 
         {photo.is_watermarked && (
           <div className="absolute bottom-2 right-2 bg-black/60 rounded px-1.5 py-0.5 text-xs text-white/70 font-medium pointer-events-none select-none">
-            SwipeShot
+            ProfileMuse
           </div>
         )}
 

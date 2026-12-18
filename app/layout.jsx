@@ -2,7 +2,7 @@ import './globals.css'
 import { Toaster } from 'react-hot-toast'
 
 export const metadata = {
-  title: 'SwipeShot — Photos that actually get swipes',
+  title: 'ProfileMuse — Photos that show the real you',
   description: 'AI-generated lifestyle photos for your dating profile. Built around your real face, your real life.',
 }
 

@@ -2,31 +2,31 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ArrowRight, Sparkles, Shield, Zap, Camera, MessageCircle, ImageIcon, ChevronDown, Clock, DollarSign, Frown, Heart, Star, Users } from 'lucide-react'
+import { ArrowRight, Sparkles, Shield, Zap, Camera, MessageCircle, ImageIcon, ChevronDown } from 'lucide-react'
 import AgeGate from '@/components/AgeGate'
 import { useSessionStore } from '@/store/sessionStore'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 
 const OBJECTIONS = [
   {
     q: 'Will people know these are AI?',
-    a: 'No. SwipeShot uses face-identity technology that preserves your real features. The result looks like a friend took a great photo of you — not something a computer generated.',
+    a: 'ProfileMuse creates AI-generated images from the reference photos and preferences you share. Review every result and only use photos that accurately represent you.',
   },
   {
     q: 'What if my photos suck?',
-    a: 'That\'s literally the point. Drop a few decent selfies and SwipeShot turns them into photos you\'d actually want on your profile. No photographer needed.',
+    a: 'That\'s literally the point. Drop a few decent selfies and ProfileMuse turns them into photos you\'d actually want on your profile. No photographer needed.',
   },
   {
     q: 'Is my data safe?',
-    a: 'Your photos are deleted within 24 hours. We never use your images for training. Read our privacy policy for full details.',
+    a: 'Your photos are used only to create your requested results. Read our privacy policy for data handling and deletion requests.',
   },
   {
     q: 'How is this different from other AI photo apps?',
-    a: 'Most AI photo apps make you look like a different person. SwipeShot preserves YOUR face and builds scenes around your actual personality and hobbies — so you look like you on your best day.',
+    a: 'ProfileMuse starts with your reference photos, then uses your answers about your interests and preferred style to guide the photo concepts.',
   },
   {
     q: 'Can I use these on Tinder/Hinge/Bumble?',
-    a: 'Yes. The photos are yours to use anywhere. They look like real lifestyle photos, not AI art. People use them on all major dating apps.',
+    a: 'You can download photos you create. Before using any photo on a third-party service, make sure it follows that service\'s rules and accurately represents you.',
   },
 ]
 
@@ -50,7 +50,7 @@ export default function LandingPage() {
         {/* Nav */}
         <nav className="flex items-center justify-between px-5 py-4 border-b border-border">
           <span className="font-bold text-lg tracking-tight">
-            Swipe<span style={{ color: '#FF4C6A' }}>Shot</span>
+            Profile<span style={{ color: '#FF4C6A' }}>Muse</span>
           </span>
           <button
             onClick={handleStart}
@@ -74,13 +74,13 @@ export default function LandingPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl font-bold leading-[1.1] mb-4 max-w-md mx-auto">
-              The matches you deserve are{' '}
-              <span style={{ color: '#FF4C6A' }}>one photo away</span>
+              Your next profile photo can{' '}
+              <span style={{ color: '#FF4C6A' }}>feel more like you</span>
             </h1>
 
             <p className="text-muted text-base max-w-sm mx-auto mb-8 leading-relaxed">
-              You&apos;re not ugly. Your photos are. Drop a selfie, get dating
-              photos that make people stop mid-swipe — in 3 minutes.
+              Turn a few reference selfies and your own style into fresh,
+              AI-generated dating profile photos.
             </p>
 
             <button
@@ -89,27 +89,22 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-white text-base transition-all hover:scale-105 active:scale-95 disabled:opacity-40 shadow-lg shadow-accent/20"
               style={{ background: 'linear-gradient(135deg, #FF4C6A, #ff7043)' }}
             >
-              See what you could look like — free
+              Create a free photo
               <ArrowRight size={18} />
             </button>
 
-            <p className="text-muted text-xs mt-3">1 free photo · No account needed · Ready in 3 min</p>
+            <p className="text-muted text-xs mt-3">Start with a free photo · No account needed</p>
           </motion.div>
 
-          {/* Social proof */}
+          {/* Product reassurance */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
             className="flex items-center gap-4 mt-10"
           >
-            <div className="flex -space-x-2">
-              {['😊','🙂','😎','🤩','😄'].map((e, i) => (
-                <div key={i} className="w-7 h-7 rounded-full bg-surface border-2 border-bg flex items-center justify-center text-sm">{e}</div>
-              ))}
-            </div>
             <p className="text-muted text-xs text-left">
-              <span className="text-white font-medium">2,300+ people</span> made photos this week
+              Built around your reference selfies, interests, and preferred vibe.
             </p>
           </motion.div>
         </section>
@@ -118,16 +113,16 @@ export default function LandingPage() {
         <section className="px-5 pb-10">
           <div className="max-w-sm mx-auto">
             <h2 className="text-center text-lg font-bold mb-2">
-              Your profile is costing you dates
+              A profile photo should show more than a selfie
             </h2>
             <p className="text-center text-muted text-sm mb-6">
-              Every day your profile has bad photos, you&apos;re being swiped left by people who would have liked you.
+              Create a few new options, then choose the ones that feel accurate to you.
             </p>
             <div className="space-y-3">
               {[
-                { icon: <Heart size={16} className="text-red-400" />, stat: '80%', text: 'of swipe decisions happen in the first photo. One shot. That\'s it.' },
-                { icon: <Users size={16} className="text-amber-400" />, stat: '64%', text: 'of men say they don\'t have enough good photos of themselves.' },
-                { icon: <Star size={16} className="text-blue-400" />, stat: '3×', text: 'more matches when using high-quality lifestyle photos vs. selfies.' },
+                { icon: <Camera size={16} className="text-red-400" />, stat: 'Your reference photos', text: 'Start with the selfies that look like you.' },
+                { icon: <MessageCircle size={16} className="text-amber-400" />, stat: 'Your preferences', text: 'Tell Pixel about your interests and desired style.' },
+                { icon: <ImageIcon size={16} className="text-blue-400" />, stat: 'Your selection', text: 'Review fresh photo options and keep the ones you like.' },
               ].map((point, i) => (
                 <motion.div
                   key={i}
@@ -149,22 +144,22 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Photographer comparison — value anchor */}
+        {/* Two ways to make new profile photos */}
         <section className="px-5 pb-10">
           <div className="max-w-sm mx-auto">
             <h2 className="text-center text-lg font-bold mb-2">
-              The old way vs. the new way
+              Two ways to make a profile photo
             </h2>
             <p className="text-center text-muted text-sm mb-6">
-              Hiring a photographer works — but at what cost?
+              Choose the process that fits your time and comfort.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-surface border border-red-500/20 rounded-2xl p-4 space-y-3">
                 <p className="text-xs font-semibold text-red-400 uppercase tracking-wider">Photographer</p>
                 {[
-                  { icon: <DollarSign size={12} />, text: '$200–$500 per session' },
-                  { icon: <Clock size={12} />, text: '2–3 weeks for edits' },
-                  { icon: <Frown size={12} />, text: 'Awkward public posing' },
+                  { icon: <Camera size={12} />, text: 'Plan a session and location' },
+                  { icon: <Camera size={12} />, text: 'Coordinate availability' },
+                  { icon: <Camera size={12} />, text: 'Pose in front of a camera' },
                   { icon: <Camera size={12} />, text: 'Weather-dependent' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs text-muted">
@@ -174,12 +169,12 @@ export default function LandingPage() {
                 ))}
               </div>
               <div className="bg-surface border border-green-500/20 rounded-2xl p-4 space-y-3">
-                <p className="text-xs font-semibold text-green-400 uppercase tracking-wider">SwipeShot</p>
+                <p className="text-xs font-semibold text-green-400 uppercase tracking-wider">ProfileMuse</p>
                 {[
-                  { icon: <DollarSign size={12} />, text: 'From $9.99/month' },
-                  { icon: <Zap size={12} />, text: 'Ready in 3 minutes' },
-                  { icon: <Shield size={12} />, text: 'From your couch' },
-                  { icon: <Sparkles size={12} />, text: 'Unlimited retakes' },
+                  { icon: <Camera size={12} />, text: 'Use your own reference selfies' },
+                  { icon: <MessageCircle size={12} />, text: 'Set the vibe in a short chat' },
+                  { icon: <Shield size={12} />, text: 'Review before you download' },
+                  { icon: <Sparkles size={12} />, text: 'Choose a plan in the app when needed' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs text-white/80">
                     <span className="text-green-400 mt-0.5 shrink-0">{item.icon}</span>
@@ -194,13 +189,13 @@ export default function LandingPage() {
         {/* How it works */}
         <section className="px-5 pb-12">
           <h2 className="text-center text-sm font-medium text-muted uppercase tracking-widest mb-8">
-            3 minutes. 3 steps. Done.
+            Three steps, made personal
           </h2>
           <div className="space-y-3 max-w-sm mx-auto">
             {[
               { icon: <Camera size={18} />, title: 'Upload selfies', desc: 'Any 3–6 photos of your face. The AI learns what you actually look like.' },
               { icon: <MessageCircle size={18} />, title: 'Quick chat with Pixel', desc: 'Your hobbies, vibe, travel — so your photos feel like you, not a stock image.' },
-              { icon: <ImageIcon size={18} />, title: 'Get your photos', desc: 'Lifestyle shots that look real. Download and use on Tinder, Hinge, Bumble — anywhere.' },
+              { icon: <ImageIcon size={18} />, title: 'Review your photos', desc: 'Choose the generated photos that feel accurate to you, then download the ones you keep.' },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -243,14 +238,13 @@ export default function LandingPage() {
               You deserve to be seen
             </h2>
             <p className="text-center text-muted text-sm mb-6 leading-relaxed">
-              The right person is out there swiping right now. They&apos;d love you — 
-              if they could just see the real you. SwipeShot shows them.
+              Your dating profile can start with photos that better reflect your own personality and style.
             </p>
             <div className="space-y-3">
               {[
-                { icon: '🧬', title: 'Your real face', desc: 'Not a deepfake. Not a filter. The AI preserves YOUR features in every photo.' },
-                { icon: '🎭', title: 'Your real personality', desc: 'An AI chat learns your vibe, hobbies, and energy — then builds scenes that match who you actually are.' },
-                { icon: '📷', title: 'Pro-grade quality', desc: 'Studio-quality lighting, composition, and style. Looks like a friend who happens to be a photographer.' },
+                { icon: '📷', title: 'Your reference photos', desc: 'Upload photos of yourself to guide the experience.' },
+                { icon: '💬', title: 'Your preferences', desc: 'A short chat captures the vibe, hobbies, and style you want to explore.' },
+                { icon: '✨', title: 'Your choice', desc: 'Look through the results and keep only the photos that feel right to you.' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -305,13 +299,13 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Final CTA — urgency + desire */}
+        {/* Final CTA */}
         <section className="px-5 pb-10">
           <div className="max-w-sm mx-auto rounded-2xl p-6 text-center"
             style={{ background: 'linear-gradient(135deg, rgba(255,76,106,0.12), rgba(255,112,67,0.12))', border: '1px solid rgba(255,76,106,0.25)' }}>
-            <h2 className="font-bold text-lg mb-2">Every day you wait is matches lost</h2>
+            <h2 className="font-bold text-lg mb-2">Make your next photo feel more personal</h2>
             <p className="text-muted text-sm mb-4">
-              Try your free photo. 3 minutes. No credit card. See the difference yourself.
+              Try a free photo with your own reference selfies and preferences.
             </p>
             <button
               onClick={handleStart}
@@ -328,8 +322,8 @@ export default function LandingPage() {
         <section className="border-t border-border px-5 py-6">
           <div className="flex items-center justify-center gap-6 flex-wrap">
             {[
-              { icon: <Shield size={14} />, text: 'Deleted after 24h' },
-              { icon: <Zap size={14} />, text: 'Ready in ~3 min' },
+              { icon: <Shield size={14} />, text: 'Private photo storage' },
+              { icon: <Zap size={14} />, text: 'AI-generated photo options' },
               { icon: <span className="text-xs">🔒</span>, text: 'Never used for training' },
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-1.5 text-muted text-xs">
@@ -342,7 +336,7 @@ export default function LandingPage() {
 
         {/* Footer */}
         <footer className="border-t border-border px-5 py-4 flex items-center justify-between">
-          <span className="text-xs text-muted">© 2025 SwipeShot</span>
+          <span className="text-xs text-muted">© 2026 ProfileMuse</span>
           <div className="flex gap-4">
             <a href="/privacy" className="text-xs text-muted hover:text-white transition-colors">Privacy</a>
             <a href="/terms" className="text-xs text-muted hover:text-white transition-colors">Terms</a>

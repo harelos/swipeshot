@@ -1,20 +1,24 @@
-import { verifyApiRequest } from '@/lib/apiAuth'
-import { supabaseAdmin } from '@/lib/supabase'
+import { checkIpRateLimit, verifyApiRequest } from '@/lib/apiAuth'
+import { railwayAdmin } from '@/lib/railwayClient'
 import OpenAI from 'openai'
+import { requireSessionOwnership } from '@/lib/sessionOwnership'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
 export async function POST(request) {
   const auth = verifyApiRequest(request)
   if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status })
+  const rateLimit = checkIpRateLimit(request, 'chat')
+  if (!rateLimit.allowed) return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   try {
     const { sessionId } = await request.json()
     if (!sessionId) return Response.json({ error: 'Missing sessionId' }, { status: 400 })
 
-    const sb = supabaseAdmin()
-    const { data: session } = await sb.from('sessions').select('personality_profile, user_id').eq('id', sessionId).single()
-    if (!session) return Response.json({ error: 'Session not found' }, { status: 404 })
+    const sb = railwayAdmin()
+    const ownership = await requireSessionOwnership(request, sb, sessionId, 'id, user_id, owner_token_hash, owner_expires_at, personality_profile')
+    if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
+    const session = ownership.session
 
     const profile = session.personality_profile
     if (!profile) return Response.json({ error: 'No personality data' }, { status: 400 })

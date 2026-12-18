@@ -1,71 +1,41 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { apiFetch } from '@/lib/apiFetch'
 
 // Admin page fetches reports via a protected API route (service role, server-side)
 // Password check happens client-side — fine for an internal tool
-// For production: add Vercel password protection or Supabase auth on this route
+// For production: protect this route with Firebase-admin authorization.
 
 export default function AdminPage() {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(false)
-  const [password, setPassword] = useState('')
-  const [authed, setAuthed] = useState(false)
   const [error, setError] = useState('')
 
-  const ADMIN_PASS = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'swipeshot-admin'
-
-  function handleAuth() {
-    if (password === ADMIN_PASS) {
-      setAuthed(true)
-      setError('')
-    } else {
-      setError('Wrong password')
-    }
-  }
-
   useEffect(() => {
-    if (!authed) return
     setLoading(true)
-    fetch('/api/admin/reports', {
-      headers: { 'x-admin-key': password }
-    })
-      .then(r => r.json())
-      .then(d => setReports(d.reports || []))
-      .catch(console.error)
+    apiFetch('/api/admin/reports')
+      .then(async r => {
+        if (!r.ok) throw new Error(r.status === 401 ? 'Admin access is required.' : 'Could not load reports.')
+        return r.json()
+      })
+      .then(d => { setReports(d.reports || []); setError('') })
+      .catch(e => setError(e.message))
       .finally(() => setLoading(false))
-  }, [authed])
+  }, [])
 
   async function markReviewed(id) {
-    await fetch('/api/admin/reports', {
+    const response = await apiFetch('/api/admin/reports', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'x-admin-key': password },
       body: JSON.stringify({ id }),
     })
+    if (!response.ok) { setError('Could not update this report.'); return }
     setReports(r => r.filter(rep => rep.id !== id))
-  }
-
-  if (!authed) {
-    return (
-      <main className="min-h-screen flex items-center justify-center px-5">
-        <div className="bg-surface border border-border rounded-2xl p-6 w-full max-w-sm">
-          <h1 className="font-bold text-lg mb-4">Admin</h1>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleAuth()}
-            placeholder="Password" autoFocus
-            className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm mb-2 focus:outline-none focus:border-accent/50" />
-          {error && <p className="text-red-400 text-xs mb-2">{error}</p>}
-          <button onClick={handleAuth} className="w-full py-3 rounded-xl font-medium text-sm text-white"
-            style={{ background: '#FF4C6A' }}>
-            Enter
-          </button>
-        </div>
-      </main>
-    )
   }
 
   return (
     <main className="max-w-2xl mx-auto px-5 py-8">
       <h1 className="font-bold text-xl mb-6">Moderation Queue ({reports.length})</h1>
+      {error && <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
       {loading ? (
         <p className="text-muted">Loading…</p>
       ) : reports.length === 0 ? (

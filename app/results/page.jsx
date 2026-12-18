@@ -9,7 +9,7 @@ import PhotoCard from '@/components/PhotoCard'
 import LockedCard from '@/components/LockedCard'
 import { useSessionStore } from '@/store/sessionStore'
 import { apiFetch } from '@/lib/apiFetch'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 import toast from 'react-hot-toast'
 
 const BIO_STYLE_LABELS = { witty: '😏 Witty', genuine: '💛 Genuine', bold: '🔥 Bold' }
@@ -18,9 +18,7 @@ function ResultsInner() {
   const router = useRouter()
   const params = useSearchParams()
   const sessionId = params.get('session')
-  const upgraded = params.get('upgraded') === 'true'
-  const upgradedTier = params.get('tier')
-  const { generatedPhotos, setGeneratedPhotos, isPremium, setIsPremium, user, tier, setTier, creditsRemaining, setCreditsRemaining } = useSessionStore()
+  const { generatedPhotos, setGeneratedPhotos, isPremium, setIsPremium, user, setUser, tier, setTier, creditsRemaining, setCreditsRemaining } = useSessionStore()
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -39,14 +37,17 @@ function ResultsInner() {
   const [biosLoading, setBiosLoading] = useState(false)
   const [copiedIdx, setCopiedIdx] = useState(null)
 
-  useEffect(() => {
-    if (upgraded) {
-      setIsPremium(true)
-      if (upgradedTier) setTier(upgradedTier)
-    }
-  }, [upgraded])
-
   useEffect(() => { trackClientEvent(EVENTS.RESULTS_VIEW, { sessionId, isPremium }) }, [])
+
+  useEffect(() => {
+    if (!sessionId) return
+    apiFetch(`/api/play-billing/status?sessionId=${encodeURIComponent(sessionId)}`).then(async (response) => {
+      if (!response.ok) return
+      const entitlement = await response.json()
+      setTier(entitlement.tier || 'free')
+      setIsPremium(Boolean(entitlement.isPaid))
+    }).catch(() => {})
+  }, [sessionId, setTier, setIsPremium])
 
   const fetchPhotos = useCallback(async () => {
     if (!sessionId) return
@@ -120,16 +121,22 @@ function ResultsInner() {
     if (!email || emailSubmitting) return
     setEmailSubmitting(true)
     try {
-      await apiFetch('/api/register', {
+      const response = await apiFetch('/api/register', {
         method: 'POST',
-        body: JSON.stringify({ email, sessionId }),
+        body: JSON.stringify({
+          email,
+          sessionId,
+        }),
       })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !data.userId) throw new Error(data.error || 'Unable to save email')
+
+      setUser({ id: data.userId, email: data.email })
       setEmailDone(true)
       setShowEmailGate(false)
-    } catch {
-      // Still dismiss — don't block UX
-      setEmailDone(true)
-      setShowEmailGate(false)
+    } catch (err) {
+      toast.error(err.message || 'We could not save your email. Please try again.')
+      // Keep the email gate open so the user can retry.
     } finally {
       setEmailSubmitting(false)
     }
@@ -193,7 +200,8 @@ function ResultsInner() {
   const hasRevisions = tier !== 'free'
   const unlockedPhotos = photos.filter(p => !p.is_locked)
   const showUpsell = tier === 'free'
-  const justUpgraded = upgraded && photos.length <= 1
+  // Paid state is set only after server-side Google Play verification.
+  const justUpgraded = false
 
   if (loading) {
     return (
@@ -309,6 +317,7 @@ function ResultsInner() {
               key={photo.id}
               photo={photo}
               index={i}
+              sessionId={sessionId}
               onRevision={hasRevisions && creditsRemaining > 0 ? handleRevision : null}
             />
           ))}
@@ -328,9 +337,9 @@ function ResultsInner() {
           style={{ background: 'linear-gradient(135deg, rgba(255,76,106,0.15), rgba(255,112,67,0.15))', border: '1px solid rgba(255,76,106,0.3)' }}
         >
           <div className="text-3xl mb-2">🎉</div>
-          <p className="font-semibold mb-1">You&apos;re on {upgradedTier === 'personal' ? 'Personal' : upgradedTier === 'pro' ? 'Pro' : 'Starter'}!</p>
+          <p className="font-semibold mb-1">You&apos;re on {tier === 'personal' ? 'Personal' : tier === 'pro' ? 'Pro' : 'Starter'}!</p>
           <p className="text-muted text-sm mb-4">
-            Generate your {upgradedTier === 'personal' ? '4K+' : upgradedTier === 'pro' ? 'HD' : ''} photos now.
+            Generate your {tier === 'personal' ? '4K+' : tier === 'pro' ? 'HD' : ''} photos now.
           </p>
           <button
             onClick={() => router.push(`/generate?session=${sessionId}`)}
@@ -348,7 +357,7 @@ function ResultsInner() {
             <p className="text-sm font-medium mb-1">
               Love what you see? <span style={{ color: '#FF4C6A' }}>Get the full experience.</span>
             </p>
-            <p className="text-xs text-muted mb-3">No watermark · HD quality · revisions · AI dating bios</p>
+            <p className="text-xs text-muted mb-3">More photo options · Download access · Personalized scenes</p>
             <div className="grid grid-cols-3 gap-2 mb-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <LockedCard key={i} index={i} onUnlock={() => router.push(`/upgrade?session=${sessionId}`)} />
@@ -357,11 +366,8 @@ function ResultsInner() {
           </div>
           <div className="rounded-2xl p-5 text-center"
             style={{ background: 'linear-gradient(135deg, rgba(255,76,106,0.15), rgba(255,112,67,0.15))', border: '1px solid rgba(255,76,106,0.3)' }}>
-            <div className="flex justify-center mb-2">
-              {[1,2,3,4,5].map(i => <Star key={i} size={14} fill="#FFB347" stroke="none" />)}
-            </div>
             <p className="font-semibold mb-1">Unlock your dating photos</p>
-            <p className="text-muted text-sm mb-4">Starting at $9.99/mo · No watermark · Personalized scenes</p>
+            <p className="text-muted text-sm mb-4">See the available plans in the ProfileMuse Android app.</p>
             <button onClick={() => router.push(`/upgrade?session=${sessionId}`)}
               className="w-full py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2"
               style={{ background: 'linear-gradient(135deg, #FF4C6A, #ff7043)' }}>

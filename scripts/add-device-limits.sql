@@ -1,4 +1,4 @@
--- SwipeShot — Add device_limits table (anti-abuse)
+-- ProfileMuse — Add device_limits table (anti-abuse)
 -- Run this in Supabase SQL Editor if you already have the other tables.
 
 CREATE TABLE IF NOT EXISTS public.device_limits (

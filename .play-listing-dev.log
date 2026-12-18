@@ -1,0 +1,84 @@
+
+> profilemuse@1.0.0 dev
+> next dev -p 4321
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:4321
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 12.1s
+ ○ Compiling / ...
+ ✓ Compiled / in 24.7s (1370 modules)
+ GET / 200 in 4225ms
+ GET / 200 in 65ms
+ ⚠ Cross origin request detected from 127.0.0.1 to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ ○ Compiling /api/analytics ...
+ ✓ Compiled /api/analytics in 531ms (717 modules)
+ POST /api/analytics 200 in 7471ms
+ POST /api/analytics 200 in 7481ms
+ ○ Compiling /onboard/upload ...
+ ✓ Compiled /onboard/upload in 2.3s (1454 modules)
+ GET /onboard/upload 200 in 2684ms
+ POST /api/analytics 200 in 39ms
+ POST /api/analytics 200 in 60ms
+ ○ Compiling /onboard/chat ...
+ ✓ Compiled /onboard/chat in 600ms (1454 modules)
+ GET /onboard/chat 200 in 776ms
+ POST /api/analytics 200 in 26ms
+ POST /api/analytics 200 in 22ms
+ ○ Compiling /upgrade ...
+ ✓ Compiled /upgrade in 633ms (1480 modules)
+ GET /upgrade 200 in 741ms
+ POST /api/analytics 200 in 23ms
+ POST /api/analytics 200 in 22ms
+ ✓ Compiled in 1172ms (1417 modules)
+ ✓ Compiled in 455ms (721 modules)
+ ✓ Compiled in 1019ms (1414 modules)
+ ○ Compiling /results ...
+ ✓ Compiled /results in 12.7s (1438 modules)
+ GET /results?session=listing-qa-session 200 in 15541ms
+ ○ Compiling /api/photos ...
+ ✓ Compiled /api/photos in 1151ms (733 modules)
+ ✓ Compiled (735 modules)
+ POST /api/analytics 500 in 3279ms
+ POST /api/analytics 500 in 3294ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 3360ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 3352ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 33ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 59ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 41ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 28ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 16ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 13ms
+ GET /api/photos?sessionId=listing-qa-session 500 in 13ms
+ GET /results?session=listing-qa-session 200 in 270ms
+ GET /results?session=listing-qa-session 200 in 74ms
+ GET / 200 in 203ms
+ ○ Compiling /upgrade ...
+ ✓ Compiled /upgrade in 1461ms (747 modules)
+ GET /upgrade?session=listing-qa-session 200 in 1833ms
+ ✓ Compiled in 1823ms (1467 modules)
+ GET /results?session=listing-qa-session 200 in 433ms
+ GET /results?session=listing-qa-session 200 in 45ms
+ ○ Compiling /onboard/upload ...
+ ✓ Compiled /onboard/upload in 795ms (739 modules)
+ GET /onboard/upload 200 in 1098ms
+ ✓ Compiled /onboard/chat in 277ms (747 modules)
+ GET /onboard/chat 200 in 478ms
+ GET / 200 in 76ms
+ ✓ Compiled /upgrade in 251ms (761 modules)
+ GET /upgrade?session=listing-qa-session 200 in 370ms
+ GET /onboard/upload 200 in 61ms
+ ○ Compiling /api/analytics ...
+ ✓ Compiled /api/analytics in 566ms (779 modules)
+ GET /onboard/upload 200 in 186ms
+ POST /api/analytics 200 in 40ms
+ POST /api/analytics 200 in 31ms
+ GET /results?session=listing-qa-session 200 in 93ms
+ GET /onboard/upload 200 in 60ms
+ GET /onboard/chat 200 in 75ms
+ GET / 200 in 149ms
+ GET /upgrade?session=listing-qa-session 200 in 70ms
+ GET /onboard/upload 200 in 92ms

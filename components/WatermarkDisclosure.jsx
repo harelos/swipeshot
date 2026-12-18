@@ -40,7 +40,7 @@ export default function WatermarkDisclosure({ sessionId, onContinueFree, onUpgra
         <div className="text-2xl mb-3">✋</div>
         <h3 className="font-semibold text-lg mb-2">Quick heads up</h3>
         <p className="text-muted text-sm mb-5">
-          Your <strong className="text-white">3 free photos</strong> will have a small SwipeShot watermark.
+          Your <strong className="text-white">3 free photos</strong> will have a small ProfileMuse watermark.
           Upgrade to remove it and get <strong className="text-white">9 more photos</strong>.
           Either way — let&apos;s make something good.
         </p>

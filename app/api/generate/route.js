@@ -1,12 +1,14 @@
 import { verifyApiRequest, checkIpRateLimit } from '@/lib/apiAuth'
 import { getDeviceId, buildDeviceCookie, getClientIp, checkDeviceLimit, recordGeneration, verifyTurnstile, checkSessionTiming } from '@/lib/deviceTracking'
-import { supabaseAdmin } from '@/lib/supabase'
+import { railwayAdmin } from '@/lib/railwayClient'
 import { buildPrompt } from '@/lib/promptBuilder'
 import { generateImage, buildNegativePrompt } from '@/lib/replicateClient'
 import { generatePersonalizedScenes } from '@/lib/sceneGenerator'
 import { addGenerationJob, getJobStatus } from '@/lib/jobQueue'
 import { trackEvent, EVENTS } from '@/lib/analytics'
 import { getUserCredits, canSpendCredits, deductCredits, getTierConfig } from '@/lib/credits'
+import { requireSessionOwnership } from '@/lib/sessionOwnership'
+import { moderateImage } from '@/lib/imageModeration'
 import fs from 'fs'
 import path from 'path'
 
@@ -36,17 +38,13 @@ export async function POST(request) {
     )
   }
 
-  const sb = supabaseAdmin()
+  const sb = railwayAdmin()
   const ip = getClientIp(request)
   const { deviceId, isNew: isNewDevice } = getDeviceId(request)
 
   try {
-    const { sessionId, userId, isPremium, turnstileToken, extra, revisionOf } = await request.json()
-    logDebug(`Params: session=${sessionId}, user=${userId?.slice(0,8)}..., premium=${isPremium}, revision=${revisionOf || 'none'}`)
-    if (!sessionId || !userId) return Response.json({ error: 'Missing params' }, { status: 400 })
-
-    // Track generation start
-    trackEvent(EVENTS.GENERATE_START, { userId, sessionId, meta: { isPremium }, request })
+    const { sessionId, turnstileToken, extra, revisionOf } = await request.json()
+    if (!sessionId) return Response.json({ error: 'Missing session' }, { status: 400 })
 
     // Layer 2: Turnstile bot protection (invisible CAPTCHA)
     const turnstileOk = await verifyTurnstile(turnstileToken, ip)
@@ -55,10 +53,16 @@ export async function POST(request) {
       return Response.json({ error: 'Verification failed. Please refresh and try again.' }, { status: 403 })
     }
 
-    const { data: session } = await sb.from('sessions').select('*').eq('id', sessionId).single()
-    if (!session) {
-      logDebug(`SESSION NOT FOUND: ${sessionId}`)
-      return Response.json({ error: 'Session not found' }, { status: 404 })
+    const ownership = await requireSessionOwnership(request, sb, sessionId)
+    if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
+    const session = ownership.session
+
+    // The session owner is authoritative. Never accept paid state or a user ID from the client.
+    const userId = session.user_id
+
+    if (revisionOf) {
+      const { data: original } = await sb.from('generated_photos').select('id').eq('id', revisionOf).eq('session_id', sessionId).maybeSingle()
+      if (!original) return Response.json({ error: 'Photo not found in this session' }, { status: 404 })
     }
 
     // Layer 3: Behavioral timing — catch bots that skip the UX flow
@@ -71,6 +75,8 @@ export async function POST(request) {
     // Get user's tier and credits info
     const userCredits = await getUserCredits(userId)
     const tierConfig = getTierConfig(userCredits.tier)
+    const isPremium = userCredits.tier !== 'free'
+    trackEvent(EVENTS.GENERATE_START, { userId, sessionId, meta: { isPremium }, request })
     logDebug(`Credits: tier=${userCredits.tier}, remaining=${userCredits.creditsRemaining}, speed=${tierConfig.renderingSpeed}`)
 
     // For paid users: check credits
@@ -162,12 +168,15 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url)
   const jobId = searchParams.get('jobId')
   const sessionId = searchParams.get('sessionId')
-  const sb = supabaseAdmin()
+  const sb = railwayAdmin()
+  const ownership = await requireSessionOwnership(request, sb, sessionId, 'id, user_id, owner_token_hash, owner_expires_at')
+  if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
 
   if (!jobId || jobId.startsWith('mock-') || jobId.startsWith('inline-')) {
     const { data: photos } = await sb
       .from('generated_photos').select('*').eq('session_id', sessionId)
-    const withUrls = await Promise.all((photos || []).map(async p => {
+    const visiblePhotos = (photos || []).filter((photo) => !photo.is_locked)
+    const withUrls = await Promise.all(visiblePhotos.map(async p => {
       let url = null
       if (p.storage_path && p.storage_path !== '' && p.storage_path !== 'pending') {
         const { data: u } = await sb.storage.from('generated-photos').createSignedUrl(p.storage_path, 3600)
@@ -206,6 +215,9 @@ export async function runGenerationPipeline(payload, sb) {
     })
 
     if (!result?.buffer) throw new Error('Revision generation failed')
+
+    const moderation = await moderateImage(result.buffer)
+    if (!moderation.allowed) throw new Error(moderation.reason)
 
     const safeUserId = userId.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 64)
     const safeSessionId = sessionId.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 64)
@@ -284,6 +296,12 @@ export async function runGenerationPipeline(payload, sb) {
         continue
       }
 
+      const moderation = await moderateImage(result.buffer)
+      if (!moderation.allowed) {
+        logDebug(`Photo ${i} MODERATION BLOCK: ${moderation.reason}`)
+        continue
+      }
+
       logDebug(`Photo ${i} got image buffer, size: ${result.buffer.length} bytes`)
 
       // Sanitize path components
@@ -348,26 +366,4 @@ export async function runGenerationPipeline(payload, sb) {
 
   console.log(`[Generation] Pipeline complete. ${results.length}/${personalizedScenes.length} photos successful.`)
   return results
-}
-
-async function runSafeSearch(imageBase64) {
-  return true // DISABLED: SafeSearch is too strict for dating app context and causes 'No photos' issues
-  if (!process.env.GOOGLE_CLOUD_VISION_API_KEY) return true
-  try {
-    const res = await fetch(
-      `https://vision.googleapis.com/v1/images:annotate?key=${process.env.GOOGLE_CLOUD_VISION_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requests: [{ image: { content: imageBase64 }, features: [{ type: 'SAFE_SEARCH_DETECTION' }] }]
-        })
-      }
-    )
-    const data = await res.json()
-    const ann = data.responses?.[0]?.safeSearchAnnotation
-    if (!ann) return true
-    const block = new Set(['LIKELY', 'VERY_LIKELY'])
-    return !block.has(ann.adult) && !block.has(ann.violence) && !block.has(ann.racy)
-  } catch { return true }
 }

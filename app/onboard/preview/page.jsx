@@ -8,20 +8,20 @@ import AgeGate from '@/components/AgeGate'
 import Turnstile from '@/components/Turnstile'
 import { useSessionStore } from '@/store/sessionStore'
 import { apiFetch } from '@/lib/apiFetch'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 import toast from 'react-hot-toast'
 
-// Stats that rotate to build anticipation while user is on this screen
+// Reassurance rotates while a user reviews their own generation inputs.
 const STATS = [
-  'Profiles with 6+ photos get 3× more matches on average.',
-  'Your first photo determines 80% of swipe decisions.',
-  'AI-generated profiles have 2× more right-swipes than phone selfies.',
-  'Lifestyle shots outperform mirror selfies by 47%.',
+  'Your reference photos and answers guide the result.',
+  'Review every generated photo before you decide to use it.',
+  'Choose a scene and style that feel true to you.',
+  'Keep only the photos that you want in your profile.',
 ]
 
 export default function PreviewPage() {
   const router = useRouter()
-  const { personalityProfile, physicalProfile, uploadedPhotos, isPremium, setSessionId, getUserId } = useSessionStore()
+  const { personalityProfile, physicalProfile, uploadedPhotos, isPremium, setSessionId, setAnonId, getUserId } = useSessionStore()
   const [loading, setLoading] = useState(false)
   const [statIdx] = useState(() => Math.floor(Math.random() * STATS.length))
   const turnstileToken = useRef(null)
@@ -39,7 +39,7 @@ export default function PreviewPage() {
         method: 'POST',
         body: JSON.stringify({ userId, physicalProfile, personalityProfile, isPremium }),
       })
-      const { sessionId, error: sErr, code } = await sessionRes.json()
+      const { sessionId, userId: serverUserId, error: sErr, code } = await sessionRes.json()
       if (code === 'RATE_LIMITED') {
         toast.error('Daily limit reached. Try again tomorrow or upgrade.', { id: 'session' })
         setLoading(false)
@@ -47,16 +47,18 @@ export default function PreviewPage() {
       }
       if (sErr) throw new Error(sErr)
       setSessionId(sessionId)
+      if (serverUserId) setAnonId(serverUserId)
 
       toast.loading('Uploading your photos…', { id: 'session' })
-      await apiFetch('/api/upload', {
+      const uploadRes = await apiFetch('/api/upload', {
         method: 'POST',
         body: JSON.stringify({
-          userId,
           sessionId,
           photos: uploadedPhotos.map(p => ({ base64: p.base64, mimeType: 'image/jpeg' })),
         }),
       })
+      const uploadData = await uploadRes.json()
+      if (!uploadRes.ok || !uploadData.count) throw new Error(uploadData.error || 'Photo upload failed')
 
       toast.dismiss('session')
       // Store turnstile token for the generate page to use

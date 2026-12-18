@@ -1,4 +1,4 @@
--- SwipeShot — Analytics Events Table
+-- ProfileMuse — Analytics Events Table
 -- Run this in Supabase SQL Editor.
 
 CREATE TABLE IF NOT EXISTS public.analytics_events (

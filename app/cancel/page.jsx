@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, AlertTriangle, Pause, ArrowDown, MessageCircle, X } from 'lucide-react'
 import { useSessionStore } from '@/store/sessionStore'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 
 const CANCEL_REASONS = [
   { id: 'too_expensive', label: 'Too expensive' },
@@ -40,7 +40,7 @@ export default function CancelPage() {
   function handleConfirmCancel() {
     setConfirmed(true)
     trackClientEvent(EVENTS.CANCEL_CONFIRMED, { reason: selectedReason?.id, tier })
-    // In production: call Stripe API to cancel subscription
+    // Google Play subscriptions are cancelled through Google Play account controls.
     // For now, show confirmation
   }
 
@@ -132,7 +132,7 @@ export default function CancelPage() {
               <div className="text-4xl mb-3">🎉</div>
               <p className="font-semibold mb-2">That&apos;s amazing! Congrats!</p>
               <p className="text-sm text-muted mb-4">
-                SwipeShot did its job. Keep your plan on pause — if things change, 
+                ProfileMuse did its job. Keep your plan on pause — if things change,
                 your AI model and photos will be waiting.
               </p>
               <button onClick={() => { trackClientEvent(EVENTS.CANCEL_PAUSED); router.push('/') }}
@@ -199,7 +199,7 @@ export default function CancelPage() {
           <motion.div key="done" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div className="bg-surface border border-border rounded-2xl p-5 text-center">
               <p className="text-sm mb-2">Your subscription has been cancelled.</p>
-              <p className="text-xs text-muted mb-4">You can still use SwipeShot until the end of your billing period.</p>
+              <p className="text-xs text-muted mb-4">You can still use ProfileMuse until the end of your billing period.</p>
               <button onClick={() => router.push('/')}
                 className="w-full py-3 rounded-xl font-semibold text-white"
                 style={{ background: 'linear-gradient(135deg, #FF4C6A, #ff7043)' }}>

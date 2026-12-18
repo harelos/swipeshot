@@ -1,20 +1,27 @@
-import { supabaseAdmin } from '@/lib/supabase'
+import { railwayAdmin } from '@/lib/railwayClient'
 import { verifyApiRequest } from '@/lib/apiAuth'
+import { requireSessionOwnership } from '@/lib/sessionOwnership'
+import { moderateImage } from '@/lib/imageModeration'
 
 export async function POST(request) {
   const auth = verifyApiRequest(request)
   if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status })
 
   try {
-    const { userId, sessionId, photos } = await request.json()
-    if (!userId || !sessionId) return Response.json({ error: 'Missing params' }, { status: 400 })
+    const { sessionId, photos } = await request.json()
+    if (!sessionId || !Array.isArray(photos)) return Response.json({ error: 'Missing params' }, { status: 400 })
+
+    const sb = railwayAdmin()
+    const ownership = await requireSessionOwnership(request, sb, sessionId, 'id, user_id, owner_token_hash, owner_expires_at')
+    if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
+    const userId = ownership.session.user_id
 
     // Bug 3.3 fix: sanitize path components to prevent traversal
     const safeUserId = userId.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 64)
     const safeSessionId = sessionId.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 64)
 
-    const sb = supabaseAdmin()
     const saved = []
+    let moderationUnavailable = false
 
     for (let i = 0; i < Math.min(photos.length, 6); i++) {
       const { base64, mimeType = 'image/jpeg' } = photos[i]
@@ -35,6 +42,13 @@ export async function POST(request) {
         continue
       }
 
+      const moderation = await moderateImage(buf)
+      if (!moderation.allowed) {
+        moderationUnavailable ||= Boolean(moderation.unavailable)
+        console.warn(`Photo ${i} rejected before storage: ${moderation.reason}`)
+        continue
+      }
+
       const path = `${safeUserId}/${safeSessionId}/ref-${i}.jpg`
       const { error } = await sb.storage
         .from('reference-photos')
@@ -42,14 +56,22 @@ export async function POST(request) {
 
       if (error) { console.error('Upload error:', error); continue }
 
-      await sb.from('reference_photos').insert({
+      const { error: recordError } = await sb.from('reference_photos').insert({
         session_id: sessionId,
         user_id: userId,
         storage_path: path,
       })
+      if (recordError) {
+        await sb.storage.from('reference-photos').remove([path])
+        console.error('Reference photo record error:', recordError.message)
+        continue
+      }
       saved.push(path)
     }
 
+    if (!saved.length) {
+      return Response.json({ error: moderationUnavailable ? 'Image moderation is temporarily unavailable. Please try again.' : 'No safe photos could be uploaded.' }, { status: moderationUnavailable ? 503 : 422 })
+    }
     return Response.json({ saved, count: saved.length })
   } catch (err) {
     console.error('Upload route error:', err)

@@ -1,10 +1,10 @@
 #!/bin/bash
-# SwipeShot — one-command setup
+# ProfileMuse — one-command setup
 # Usage: chmod +x scripts/setup.sh && ./scripts/setup.sh
 
 set -e
 echo ""
-echo "🚀 SwipeShot Setup"
+echo "🚀 ProfileMuse Setup"
 echo "────────────────────────────────"
 
 # Check Node

@@ -14,6 +14,7 @@ export const useSessionStore = create(
       // Stable anonymous user ID — generated once, persisted
       // Used when no Supabase auth. Same ID used everywhere in the session.
       anonId: generateAnonId(),
+      setAnonId: (anonId) => set({ anonId }),
 
       // Auth (real Supabase user — optional)
       user: null,
@@ -76,7 +77,7 @@ export const useSessionStore = create(
       }),
     }),
     {
-      name: 'swipeshot-v2-session',
+      name: 'profilemuse-v1-session',
       // CRITICAL: only persist small safe values — never base64 photos
       partialize: (state) => ({
         anonId: state.anonId,           // stable anonymous ID

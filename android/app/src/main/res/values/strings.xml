@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ProfileMuse</string>
+    <string name="title_activity_main">ProfileMuse</string>
+    <string name="package_name">com.tigerbrandsglobal.profilemuse</string>
+    <string name="custom_url_scheme">com.tigerbrandsglobal.profilemuse</string>
+</resources>

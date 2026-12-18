@@ -35,7 +35,7 @@ export default function AgeGate() {
           <div className="text-4xl mb-4">🔞</div>
           <h2 className="text-xl font-semibold mb-2">Hold up</h2>
           <p className="text-muted text-sm mb-6">
-            SwipeShot is for adults only. You must be 18 or older to use this app.
+            ProfileMuse is for adults only. You must be 18 or older to use this app.
           </p>
 
           <motion.label

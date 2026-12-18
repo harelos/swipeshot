@@ -1,4 +1,6 @@
 import { trackEvent } from '@/lib/analytics'
+import { railwayAdmin } from '@/lib/railwayClient'
+import { requireSessionOwnership } from '@/lib/sessionOwnership'
 
 export async function POST(request) {
   try {
@@ -7,12 +9,17 @@ export async function POST(request) {
       return Response.json({ error: 'Missing event' }, { status: 400 })
     }
 
-    // Extract userId from the meta or leave null
-    const userId = meta?.userId || null
+    let userId = null
+    const sessionId = meta?.sessionId || null
+    if (sessionId) {
+      const ownership = await requireSessionOwnership(request, railwayAdmin(), sessionId, 'id, user_id, owner_token_hash, owner_expires_at')
+      if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
+      userId = ownership.session.user_id
+    }
 
     await trackEvent(event, {
       userId,
-      sessionId: meta?.sessionId || null,
+      sessionId,
       meta,
       request,
     })

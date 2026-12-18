@@ -3,9 +3,9 @@ export const dynamic = 'force-dynamic'
 import { Suspense, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Camera, Clock, DollarSign, Frown } from 'lucide-react'
+import { ArrowLeft, Camera, MessageCircle, ImageIcon } from 'lucide-react'
 import PricingCards from '@/components/PricingCards'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 
 function UpgradeInner() {
   const router = useRouter()
@@ -23,26 +23,26 @@ function UpgradeInner() {
         <h1 className="font-bold text-xl">Choose your plan</h1>
       </div>
 
-      {/* Photographer comparison — value anchor */}
+      {/* Product process */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
         className="bg-surface border border-border rounded-2xl p-4 mb-6">
-        <p className="text-sm font-semibold mb-3">Why people switch from photographers</p>
+        <p className="text-sm font-semibold mb-3">What your plan supports</p>
         <div className="space-y-2.5 text-xs">
           <div className="flex items-start gap-2.5">
-            <DollarSign size={14} className="text-red-400 mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">$200–$500</span> <span className="text-muted">per session with a photographer. Good photos aren&apos;t cheap.</span></div>
+            <Camera size={14} className="text-accent mt-0.5 shrink-0" />
+            <div><span className="text-white font-medium">Reference-led generation</span> <span className="text-muted">starts with the selfies you upload.</span></div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Clock size={14} className="text-red-400 mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">2–3 weeks</span> <span className="text-muted">to get edited photos back. Your profile sits empty.</span></div>
+            <MessageCircle size={14} className="text-accent mt-0.5 shrink-0" />
+            <div><span className="text-white font-medium">Personalized direction</span> <span className="text-muted">uses the preferences you share with Pixel.</span></div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Frown size={14} className="text-red-400 mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">Awkward posing</span> <span className="text-muted">in public. Most people hate it. It shows in the photos.</span></div>
+            <ImageIcon size={14} className="text-accent mt-0.5 shrink-0" />
+            <div><span className="text-white font-medium">More photo options</span> <span className="text-muted">are available through the plan you choose in Google Play.</span></div>
           </div>
           <div className="flex items-start gap-2.5">
             <Camera size={14} className="text-green-400 mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">SwipeShot</span> <span className="text-muted">— upload a selfie, get 10+ photos in 3 minutes. From $9.99/mo.</span></div>
+            <div><span className="text-white font-medium">ProfileMuse</span> <span className="text-muted">lets you restore eligible purchases through Google Play.</span></div>
           </div>
         </div>
       </motion.div>

@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import PixelChat from '@/components/PixelChat'
 import AgeGate from '@/components/AgeGate'
 import { useSessionStore } from '@/store/sessionStore'
-import { trackClientEvent, EVENTS } from '@/lib/analytics'
+import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
 
 export default function ChatPage() {
   const router = useRouter()

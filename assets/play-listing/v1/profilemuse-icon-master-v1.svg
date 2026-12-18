@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ProfileMuse app icon">
+  <rect width="512" height="512" fill="#0D0D0D"/>
+  <rect x="70" y="70" width="372" height="372" rx="104" fill="#FF4C6A"/>
+  <rect x="103" y="103" width="306" height="306" rx="76" fill="#171315"/>
+  <circle cx="238" cy="214" r="58" fill="#FFF6E8"/>
+  <path d="M137 362c0-62 45-104 101-104s101 42 101 104v16H137z" fill="#FFF6E8"/>
+  <path d="M360 145l9 25 25 9-25 9-9 25-9-25-25-9 25-9z" fill="#FF7043"/>
+</svg>

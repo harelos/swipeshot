@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '@/lib/supabase'
+import { railwayAdmin } from '@/lib/railwayClient'
 
 export async function GET(request) {
   const auth = request.headers.get('authorization')
@@ -6,7 +6,7 @@ export async function GET(request) {
     return new Response('Unauthorized', { status: 401 })
   }
 
-  const sb = supabaseAdmin()
+  const sb = railwayAdmin()
   const now = new Date().toISOString()
   let deletedRefs = 0
   let deletedSessions = 0

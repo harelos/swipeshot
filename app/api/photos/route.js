@@ -1,4 +1,5 @@
-import { supabaseAdmin } from '@/lib/supabase'
+import { railwayAdmin } from '@/lib/railwayClient'
+import { requireSessionOwnership } from '@/lib/sessionOwnership'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +9,9 @@ export async function GET(request) {
     const sessionId = searchParams.get('sessionId')
     if (!sessionId) return Response.json({ error: 'Missing sessionId' }, { status: 400 })
 
-    const sb = supabaseAdmin()
+    const sb = railwayAdmin()
+    const ownership = await requireSessionOwnership(request, sb, sessionId, 'id, user_id, owner_token_hash, owner_expires_at')
+    if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })
     const { data: photos, error } = await sb
       .from('generated_photos')
       .select('*')
@@ -22,11 +25,16 @@ export async function GET(request) {
 
     console.log(`[Photos API] Found ${photos?.length || 0} photos for session ${sessionId}`)
 
-    // Generate signed URLs with Replicate URL fallback
-    const withUrls = await Promise.all((photos || []).map(async (photo) => {
+    // Locked records are only an upsell marker. Do not mint a signed URL or
+    // expose a provider fallback for them; the results UI renders its own
+    // generic locked placeholders.
+    const visiblePhotos = (photos || []).filter((photo) => !photo.is_locked)
+
+    // Generate signed URLs with Replicate URL fallback for visible photos only.
+    const withUrls = await Promise.all(visiblePhotos.map(async (photo) => {
       let url = null
 
-      // Try Supabase signed URL first (if storage_path exists and is not empty)
+      // Resolve the private Railway volume URL only after ownership is verified.
       if (photo.storage_path && photo.storage_path !== '' && photo.storage_path !== 'pending') {
         try {
           const { data: urlData, error: urlError } = await sb.storage
