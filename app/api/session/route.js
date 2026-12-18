@@ -1,51 +1,47 @@
 import { railwayAdmin } from '@/lib/railwayClient'
-import { verifyApiRequest } from '@/lib/apiAuth'
 import { getDeviceId, buildDeviceCookie } from '@/lib/deviceTracking'
 import { buildOwnershipCookie, createSessionOwnership } from '@/lib/sessionOwnership'
-import { randomUUID } from 'crypto'
-import { firebaseIdentityFromRequest, profileForFirebaseUser } from '@/lib/railwayIdentity'
+import { profileForFirebaseUser } from '@/lib/railwayIdentity'
+import { denyResponse, guardRequest } from '@/lib/requestGuard'
+import { sanitizeShootProfile } from '@/lib/vibes'
 
+/**
+ * Starts a shoot. Needs a verified Firebase token (anonymous is fine) and, for
+ * anonymous visitors, a Cloudflare Turnstile pass. Only the known values of
+ * the 3-step flow are accepted; nothing free-text reaches a prompt.
+ */
 export async function POST(request) {
-  // Bug 1.4 fix: verify request came from our app
-  const auth = verifyApiRequest(request)
-  if (!auth.ok) {
-    return Response.json({ error: auth.error }, { status: auth.status })
-  }
+  let body
+  try { body = await request.json() } catch { return Response.json({ error: 'Invalid request' }, { status: 400 }) }
+  const guard = await guardRequest(request, { operation: 'session', turnstile: true, turnstileToken: body?.turnstileToken })
+  if (!guard.ok) return denyResponse(guard)
 
-  // Set device cookie early so it exists before /api/generate
+  const shoot = sanitizeShootProfile(body?.shoot)
+  if (!shoot) return Response.json({ error: 'Pick who we are shooting, an age and 3 vibes' }, { status: 400 })
+
   const { deviceId, isNew: isNewDevice } = getDeviceId(request)
-
   try {
-    const { physicalProfile, personalityProfile } = await request.json()
-
-    const sb = railwayAdmin()
+    const db = railwayAdmin()
+    const profile = await profileForFirebaseUser(guard.user)
     const ownership = createSessionOwnership()
-    // Anonymous identity is minted on the server. A client-provided userId must
-    // never be able to select another user's paid profile or session.
-    const identity = await firebaseIdentityFromRequest(request)
-    const profile = identity ? await profileForFirebaseUser(identity) : null
-    const userId = profile?.id || `anon_${randomUUID()}`
-    const ownerExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-
-    const { data, error } = await sb.from('sessions').insert({
-      user_id: userId,
-      firebase_uid: identity?.uid || null,
-      physical_profile: physicalProfile,
-      personality_profile: personalityProfile,
-      photo_goal: personalityProfile?.photo_goal || 'expressive_authentic',
+    const { data, error } = await db.from('sessions').insert({
+      user_id: profile.id,
+      firebase_uid: guard.user.uid,
+      physical_profile: null,
+      personality_profile: shoot,
+      photo_goal: shoot.photo_goal,
       status: 'pending',
       owner_token_hash: ownership.tokenHash,
-      owner_expires_at: ownerExpiresAt,
+      owner_expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
     }).select().single()
+    if (error) throw new Error(error.message)
 
-    if (error) throw error
-
-    const response = Response.json({ sessionId: data.id, userId })
+    const response = Response.json({ sessionId: data.id, pack: profile.pack || null, credits: profile.photo_credits || 0 })
     if (isNewDevice) response.headers.append('Set-Cookie', buildDeviceCookie(deviceId))
-    response.headers.append('Set-Cookie', buildOwnershipCookie(data.id, ownership.token))
+    response.headers.append('Set-Cookie', buildOwnershipCookie(data.id, ownership.token, 30 * 86400))
     return response
   } catch (err) {
-    console.error('Session create error:', err)
+    console.error('Session create error:', err?.message || 'unknown')
     return Response.json({ error: 'Failed to create session' }, { status: 500 })
   }
 }

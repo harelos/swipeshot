@@ -9,7 +9,11 @@ const config: CapacitorConfig = {
   appId: 'com.tigerbrandsglobal.profilemuse',
   appName: 'ProfileMuse',
   webDir: 'public',
-  server: { url, cleartext: false },
+  // When the server answers an error (for example Railway's "Application not
+  // found" 404) or cannot be reached, Capacitor loads this file from inside
+  // the APK instead of showing a raw error page.
+  server: { url, cleartext: false, errorPath: 'offline.html' },
+  android: { backgroundColor: '#09090B' },
 }
 
 export default config

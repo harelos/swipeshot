@@ -19,22 +19,27 @@ export async function POST(request) {
     if (!(await trustedPush(request))) return Response.json({ error: 'Unauthorized' }, { status: 401 })
     const body = await request.json()
     const notification = JSON.parse(Buffer.from(body?.message?.data || '', 'base64').toString('utf8'))
-    const purchaseToken = notification.subscriptionNotification?.purchaseToken || notification.oneTimeProductNotification?.purchaseToken
+    const voided = notification.voidedPurchaseNotification
+    const purchaseToken = voided?.purchaseToken || notification.oneTimeProductNotification?.purchaseToken
     if (!purchaseToken) return Response.json({ received: true, ignored: true })
 
-    const sb = railwayAdmin()
-    const { data: entitlement } = await sb.from('play_entitlements').select('profile_id, product_id, product_type').eq('purchase_token_hash', purchaseTokenHash(purchaseToken)).maybeSingle()
+    const db = railwayAdmin()
+    const tokenHash = purchaseTokenHash(purchaseToken)
+    const { data: entitlement } = await db.from('play_entitlements').select('profile_id, product_id, product_type, session_id').eq('purchase_token_hash', tokenHash).maybeSingle()
     if (!entitlement) return Response.json({ received: true, ignored: true })
 
     const catalog = getPlayBillingCatalog()
     const product = findPlayProduct(entitlement.product_id, entitlement.product_type)
     if (!catalog.configured || !product) throw new Error('Unconfigured product')
-    const { data: profile } = await sb.from('profiles').select('id').eq('id', entitlement.profile_id).single()
+    const { data: profile } = await db.from('profiles').select('id, pack, addons').eq('id', entitlement.profile_id).single()
     if (!profile) throw new Error('Profile not found')
 
-    const verification = await verifyPlayPurchase({ packageName: catalog.packageName, product, purchaseToken })
-    await applyPlayEntitlement(sb, { profile, product, tokenHash: purchaseTokenHash(purchaseToken), verification })
-    await settlePlayPurchase({ packageName: catalog.packageName, product, purchaseToken, verification })
+    // A refund or chargeback arrives as a voided purchase: that is authoritative.
+    const verification = voided
+      ? { status: 'revoked', paid: false, orderId: voided.orderId || null }
+      : await verifyPlayPurchase({ packageName: catalog.packageName, product, purchaseToken })
+    await applyPlayEntitlement(db, { profile, product, tokenHash, verification, sessionId: entitlement.session_id })
+    if (!voided) await settlePlayPurchase({ packageName: catalog.packageName, product, purchaseToken, verification })
     return Response.json({ received: true })
   } catch (error) {
     console.error('Play RTDN processing failed:', error?.name || 'unknown')

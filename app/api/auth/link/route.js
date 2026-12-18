@@ -1,12 +1,14 @@
 import { railwayAdmin } from '@/lib/railwayClient'
-import { firebaseIdentityFromRequest, profileForFirebaseUser } from '@/lib/railwayIdentity'
+import { profileForFirebaseUser } from '@/lib/railwayIdentity'
+import { denyResponse, guardRequest } from '@/lib/requestGuard'
 import { requireSessionOwnership } from '@/lib/sessionOwnership'
 
 export async function POST(request) {
   try {
+    const guard = await guardRequest(request, { operation: 'default', allowAnonymous: false })
+    if (!guard.ok) return denyResponse(guard)
+    const identity = guard.user
     const { sessionId } = await request.json()
-    const identity = await firebaseIdentityFromRequest(request)
-    if (!identity) return Response.json({ error: 'Valid Firebase authentication is required' }, { status: 401 })
     const db = railwayAdmin()
     const ownership = await requireSessionOwnership(request, db, sessionId)
     if (!ownership.ok) return Response.json({ error: ownership.error }, { status: ownership.status })

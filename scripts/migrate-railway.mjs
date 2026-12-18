@@ -1,51 +1,33 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import pg from 'pg'
 
-const requiredTables = [
-  'profiles', 'sessions', 'reference_photos', 'generated_photos',
-  'credit_ledger', 'play_entitlements', 'reports', 'analytics_events', 'device_limits',
-]
-
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
-const client = await pool.connect()
-
-try {
-  const existing = await client.query(`
-    SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public'
-    ORDER BY tablename
-  `)
-  if (existing.rowCount > 0) {
-    const expected = await client.query(`
-      SELECT count(*)::int AS count FROM pg_tables
-      WHERE schemaname = 'public' AND tablename = ANY($1::text[])
-    `, [requiredTables])
-    if (expected.rows[0].count !== requiredTables.length || existing.rowCount !== requiredTables.length) {
-      console.log(`RAILWAY_MIGRATION_ABORTED_UNRECOGNIZED_TABLES=${existing.rowCount}`)
-      process.exitCode = 2
-    } else {
-      console.log(`RAILWAY_MIGRATION_ALREADY_APPLIED_TABLES=${expected.rows[0].count}`)
-    }
-  } else {
-    const migration = await readFile(new URL('../migrations/001_railway_postgres.sql', import.meta.url), 'utf8')
+/**
+ * Applies migrations/NNN_*.sql in order, once each, inside a transaction.
+ * Every migration is written to be safe to re-run (IF NOT EXISTS).
+ */
+export async function migrate(client, { dir = new URL('../migrations/', import.meta.url), log = console.log } = {}) {
+  await client.query('CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())')
+  const applied = new Set((await client.query('SELECT name FROM schema_migrations')).rows.map((row) => row.name))
+  const files = (await readdir(dir)).filter((name) => /^\d{3}_.+\.sql$/.test(name)).sort()
+  for (const name of files) {
+    if (applied.has(name)) continue
+    const sql = await readFile(new URL(name, dir), 'utf8')
     await client.query('BEGIN')
     try {
-      await client.query(migration)
+      await client.query(sql)
+      await client.query('INSERT INTO schema_migrations (name) VALUES ($1)', [name])
       await client.query('COMMIT')
+      log(`MIGRATION_APPLIED=${name}`)
     } catch (error) {
       await client.query('ROLLBACK')
-      throw error
+      throw new Error(`Migration ${name} failed: ${error.message}`)
     }
-    const verified = await client.query(`
-      SELECT count(*)::int AS count FROM pg_tables
-      WHERE schemaname = 'public' AND tablename = ANY($1::text[])
-    `, [requiredTables])
-    if (verified.rows[0].count !== requiredTables.length) {
-      throw new Error('Post-migration schema verification failed')
-    }
-    console.log(`RAILWAY_MIGRATION_APPLIED_TABLES=${verified.rows[0].count}`)
   }
-} finally {
-  client.release()
-  await pool.end()
+  return files
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.PGSSL === 'off' ? false : { rejectUnauthorized: false } })
+  const client = await pool.connect()
+  try { await migrate(client) } finally { client.release(); await pool.end() }
 }

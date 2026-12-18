@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ProfileMuse</title>
+<script src="offline-config.js"></script>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-var.woff2) format("woff2");font-weight:400 600;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#09090B;color:#F7F7F5;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom))}
+.brand{font-family:"Instrument Serif",Georgia,serif;font-size:22px;letter-spacing:.01em}
+.brand i{color:#E2B86B}
+main{max-width:420px}
+.frame{width:72px;height:96px;border:1px solid rgba(255,255,255,.14);border-radius:10px;margin-bottom:28px;position:relative;overflow:hidden;background:#141418}
+.frame:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(226,184,107,.22) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 2.4s ease-in-out infinite}
+@keyframes sweep{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.frame:after{animation:none}}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:40px;line-height:1.08;margin-bottom:14px}
+p{font-size:16px;line-height:1.6;color:#B9B9B3}
+.status{margin-top:18px;font-size:14px;color:#8A8A85;min-height:22px}
+button{width:100%;min-height:56px;border:0;border-radius:14px;background:#E2B86B;color:#09090B;font:600 16px Inter,system-ui,sans-serif;letter-spacing:.01em}
+button:active{transform:scale(.99)}
+.fine{margin-top:14px;text-align:center;font-size:13px;color:#77776F}
+</style>
+</head>
+<body>
+<div class="brand">Profile<i>Muse</i></div>
+<main>
+  <div class="frame" aria-hidden="true"></div>
+  <h1>We'll be right back.</h1>
+  <p>ProfileMuse is restarting for a moment. Your photos and purchases are safe on our side.</p>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<div>
+  <button id="retry" type="button">Try again</button>
+  <p class="fine">We check again on our own every 15 seconds.</p>
+</div>
+<script>
+(function () {
+  var base = window.PM_APP_URL
+  var status = document.getElementById('status')
+  var btn = document.getElementById('retry')
+  function go() { if (base) location.replace(base) }
+  function check(manual) {
+    if (!base) { status.textContent = manual ? 'Still offline. Close and reopen the app in a minute.' : ''; return }
+    if (manual) status.textContent = 'Checking…'
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+    var t = setTimeout(function () { if (ctrl) ctrl.abort() }, 8000)
+    fetch(base + '/api/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null })
+      .then(function (d) { clearTimeout(t); if (d && d.ok) go(); else if (manual) status.textContent = 'Not yet. We will keep trying.' })
+      .catch(function () { clearTimeout(t); if (manual) status.textContent = 'No connection yet. We will keep trying.' })
+  }
+  btn.addEventListener('click', function () { check(true) })
+  setInterval(function () { check(false) }, 15000)
+})()
+</script>
+</body>
+</html>

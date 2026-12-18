@@ -1,60 +1,62 @@
 'use client'
-export const dynamic = 'force-dynamic'
-import { Suspense, useEffect } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
-import { ArrowLeft, Camera, MessageCircle, ImageIcon } from 'lucide-react'
-import PricingCards from '@/components/PricingCards'
+import { Suspense, useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import PackCards from '@/components/PackCards'
+import { apiFetch } from '@/lib/apiFetch'
+import { getPurchaseStatus } from '@/lib/playBillingClient'
 import { trackClientEvent, EVENTS } from '@/lib/analyticsClient'
+
+function BackButton({ onClick }) {
+  return (
+    <button onClick={onClick} aria-label="Back" className="-ml-2 flex h-12 w-12 items-center justify-center rounded-full text-muted hover:text-ink">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>
+  )
+}
 
 function UpgradeInner() {
   const router = useRouter()
-  const params = useSearchParams()
-  const sessionId = params.get('session')
+  const sessionId = useSearchParams().get('session')
+  const [photos, setPhotos] = useState([])
+  const [currentPack, setCurrentPack] = useState(null)
 
-  useEffect(() => { trackClientEvent(EVENTS.UPGRADE_VIEW, { sessionId }) }, [])
+  useEffect(() => {
+    trackClientEvent(EVENTS.UPGRADE_VIEW, { sessionId })
+    if (!sessionId) return
+    apiFetch(`/api/photos?sessionId=${encodeURIComponent(sessionId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setPhotos((d.photos || []).filter((p) => p.isPreview).slice(0, 4)))
+      .catch(() => {})
+    getPurchaseStatus(sessionId).then((s) => setCurrentPack(s.pack || null)).catch(() => {})
+  }, [sessionId])
 
   return (
-    <main className="min-h-screen max-w-md mx-auto px-5 pb-12">
-      <div className="flex items-center gap-3 py-5">
-        <button onClick={() => router.back()} className="text-muted hover:text-white transition-colors">
-          <ArrowLeft size={20} />
-        </button>
-        <h1 className="font-bold text-xl">Choose your plan</h1>
-      </div>
+    <main className="mx-auto min-h-[100dvh] max-w-[560px] px-5">
+      <div className="flex h-14 items-center"><BackButton onClick={() => router.back()} /></div>
+      <p className="eyebrow">{currentPack ? 'Upgrade' : 'Unlock HD'}</p>
+      <h1 className="serif mt-2 text-[38px] leading-[1.04]">{currentPack ? 'Go bigger.' : 'Keep every photo of you.'}</h1>
+      <p className="mt-3 text-[15px] text-muted">Each pack is one payment. Your previews come with it, clean and in full resolution.</p>
 
-      {/* Product process */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className="bg-surface border border-border rounded-2xl p-4 mb-6">
-        <p className="text-sm font-semibold mb-3">What your plan supports</p>
-        <div className="space-y-2.5 text-xs">
-          <div className="flex items-start gap-2.5">
-            <Camera size={14} className="text-accent mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">Reference-led generation</span> <span className="text-muted">starts with the selfies you upload.</span></div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <MessageCircle size={14} className="text-accent mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">Personalized direction</span> <span className="text-muted">uses the preferences you share with Pixel.</span></div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <ImageIcon size={14} className="text-accent mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">More photo options</span> <span className="text-muted">are available through the plan you choose in Google Play.</span></div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <Camera size={14} className="text-green-400 mt-0.5 shrink-0" />
-            <div><span className="text-white font-medium">ProfileMuse</span> <span className="text-muted">lets you restore eligible purchases through Google Play.</span></div>
-          </div>
+      {photos.length > 0 && (
+        <div className="mt-6 grid grid-cols-4 gap-2" role="group" aria-label="Your previews">
+          {photos.map((p) => (
+            <div key={p.id} className="relative aspect-[4/5] overflow-hidden rounded-xl border border-line bg-surface">
+              <img src={p.url} alt="" className={`h-full w-full object-cover ${p.locked ? 'photo-locked' : ''}`} />
+            </div>
+          ))}
         </div>
-      </motion.div>
+      )}
 
-      <PricingCards sessionId={sessionId} />
+      <div className="mt-8">
+        <PackCards sessionId={sessionId} currentPack={currentPack} />
+      </div>
     </main>
   )
 }
 
 export default function UpgradePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-obsidian" />}>
       <UpgradeInner />
     </Suspense>
   )

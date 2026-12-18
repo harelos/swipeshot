@@ -39,7 +39,9 @@ export const useSessionStore = create(
       addChatMessage: (msg) => set((s) => ({ chatMessages: [...s.chatMessages, msg] })),
       setChatMessages: (msgs) => set({ chatMessages: msgs }),
 
-      // Personality profile (from Pixel)
+      // The 3-step flow: who, age vibe, 3 vibes
+      shoot: { gender: null, ageVibe: null, vibes: [] },
+      setShoot: (patch) => set((s) => ({ shoot: { ...s.shoot, ...patch } })),
       personalityProfile: null,
       setPersonalityProfile: (profile) => set({ personalityProfile: profile }),
 
@@ -54,7 +56,7 @@ export const useSessionStore = create(
       // Tier
       isPremium: false,
       setIsPremium: (val) => set({ isPremium: val }),
-      tier: 'free',  // 'free' | 'starter' | 'pro' | 'personal'
+      tier: 'free',  // display only; the server decides: 'free' | 'starter' | 'refresh' | 'vip'
       setTier: (t) => set({ tier: t, isPremium: t !== 'free' }),
       creditsRemaining: 0,
       setCreditsRemaining: (n) => set({ creditsRemaining: n }),
@@ -74,10 +76,11 @@ export const useSessionStore = create(
         sessionId: null,
         generatedPhotos: [],
         watermarkDisclosed: false,
+        shoot: { gender: null, ageVibe: null, vibes: [] },
       }),
     }),
     {
-      name: 'profilemuse-v1-session',
+      name: 'profilemuse-v2-session',
       // CRITICAL: only persist small safe values — never base64 photos
       partialize: (state) => ({
         anonId: state.anonId,           // stable anonymous ID
@@ -87,8 +90,7 @@ export const useSessionStore = create(
         creditsRemaining: state.creditsRemaining,
         user: state.user,
         sessionId: state.sessionId,
-        personalityProfile: state.personalityProfile,
-        physicalProfile: state.physicalProfile,
+        shoot: state.shoot,
         // uploadedPhotos: EXCLUDED — base64 photos are 2-5MB each
         // chatMessages: EXCLUDED — not needed across page loads
         // generatedPhotos: EXCLUDED — re-fetched from API

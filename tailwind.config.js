@@ -1,35 +1,37 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './app/**/*.{js,jsx,ts,tsx}',
-    './components/**/*.{js,jsx,ts,tsx}',
-  ],
+  content: ['./app/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: '#0D0D0D',
-        surface: '#1A1A1A',
-        border: '#2A2A2A',
-        accent: '#FF4C6A',
-        gold: '#FFB347',
-        muted: '#9E9E9E',
+        bg: '#09090B',
+        obsidian: '#09090B',
+        surface: '#141418',
+        raised: '#1B1B20',
+        line: 'rgba(255,255,255,0.08)',
+        border: 'rgba(255,255,255,0.08)',
+        ink: '#F7F7F5',
+        muted: '#A3A39C',
+        faint: '#8C8C84',
+        champagne: '#E2B86B',
+        accent: '#E2B86B',
+        danger: '#E58A7B',
+        ok: '#9FCFA8',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Cabinet Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
       },
-      animation: {
-        'fade-in': 'fadeIn 0.4s ease-out',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'shimmer': 'shimmer 2s linear infinite',
+      // Nothing in the app is smaller than 13px.
+      fontSize: {
+        xs: ['13px', { lineHeight: '1.5' }],
+        sm: ['14px', { lineHeight: '1.55' }],
+        base: ['16px', { lineHeight: '1.6' }],
       },
-      keyframes: {
-        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-        slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
-      },
+      animation: { 'fade-in': 'fadeIn 0.4s ease-out' },
+      keyframes: { fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } } },
     },
   },
   plugins: [],
 }
-

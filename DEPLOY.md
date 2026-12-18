@@ -1,10 +1,10 @@
-# Railway deployment guide
+# Deployment guide
 
-1. Link this directory to the ProfileMuse Railway project and attach the Next.js service.
-2. Provision Railway PostgreSQL and set its private `DATABASE_URL` on the API service.
-3. Attach one persistent volume to the API service at `/data/swipeshot-images`; set `PRIVATE_IMAGE_STORAGE_PATH` to that path.
-4. Set all required variables from `.env.example`. Keep Firebase Admin credentials, Railway database credentials, Play service-account JSON, and signing secrets server-only.
-5. Review and apply `migrations/001_railway_postgres.sql` through Railway Postgres. Do not run it automatically against production.
-6. Build with `npm run build`; deploy only after the readiness endpoint and private-volume checks are healthy.
+1. Host: one long-lived Node service (the in-process generation jobs and hourly cleanup need it; not serverless). Attach PostgreSQL (`DATABASE_URL`) and one persistent volume at `PRIVATE_IMAGE_STORAGE_PATH`.
+2. Set the variables in `.env.example`. Server-only: Firebase Admin, database, Play service account, `SESSION_OWNERSHIP_SECRET`, `PRIVATE_STORAGE_SIGNING_SECRET`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`. Nothing secret may start with `NEXT_PUBLIC_`.
+3. Firebase console: enable the Anonymous sign-in provider (the free preview depends on it).
+4. Migrations: `railway.json` runs `node scripts/migrate-railway.mjs` before each deploy; it applies only files not yet in `schema_migrations`. Review `002_packs_privacy.sql` before the first deploy.
+5. Health: `/api/health` reports readiness and the last cleanup run. After deploy, check that `lastCleanupAt` moves within the hour.
+6. Android: the shell must be rebuilt once (AAB) to ship `offline.html` and the `errorPath` setting; see `GOOGLE_PLAY_RELEASE.md`.
 
-The app never trusts client-supplied user IDs, entitlement flags, or paid status. Anonymous access uses an HttpOnly ownership token; Firebase ID tokens are verified server-side and map to Railway Postgres profiles.
+The app never trusts client-supplied user IDs, paid status or pack names. Ownership of an anonymous session is an HttpOnly token plus the verified Firebase uid.

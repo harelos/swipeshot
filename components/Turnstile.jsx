@@ -1,69 +1,41 @@
 'use client'
-import { useEffect, useRef, useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 /**
- * Invisible Cloudflare Turnstile widget.
- * Zero UX friction — no checkbox, no puzzle. Just works in the background.
- *
- * Set NEXT_PUBLIC_TURNSTILE_SITE_KEY in .env to enable.
- * If not set, onToken fires immediately with null (feature disabled).
+ * Invisible Cloudflare Turnstile. The server requires its token to start an
+ * anonymous free preview (and fails closed in production without a secret).
+ * With no site key configured (local preview) it reports null.
  */
 export default function Turnstile({ onToken }) {
-  const containerRef = useRef(null)
-  const widgetId = useRef(null)
-  const scriptLoaded = useRef(false)
-
+  const box = useRef(null)
+  const widget = useRef(null)
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
-  const renderWidget = useCallback(() => {
-    if (!siteKey || !containerRef.current || widgetId.current != null) return
-    if (!window.turnstile) return
-
-    widgetId.current = window.turnstile.render(containerRef.current, {
+  const render = useCallback(() => {
+    if (!siteKey || !box.current || widget.current != null || !window.turnstile) return
+    widget.current = window.turnstile.render(box.current, {
       sitekey: siteKey,
-      callback: (token) => onToken?.(token),
-      'error-callback': () => onToken?.(null),
-      'expired-callback': () => {
-        // Re-render on expiry
-        if (widgetId.current != null) {
-          window.turnstile.reset(widgetId.current)
-        }
-      },
       size: 'invisible',
       theme: 'dark',
+      callback: (token) => onToken?.(token),
+      'error-callback': () => onToken?.(null),
+      'expired-callback': () => { if (widget.current != null) window.turnstile.reset(widget.current) },
     })
   }, [siteKey, onToken])
 
   useEffect(() => {
-    if (!siteKey) {
-      // Turnstile not configured — pass null token (feature disabled)
-      onToken?.(null)
-      return
-    }
-
-    // Load Turnstile script once
-    if (!scriptLoaded.current && !document.getElementById('cf-turnstile-script')) {
-      scriptLoaded.current = true
-      const script = document.createElement('script')
-      script.id = 'cf-turnstile-script'
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad'
-      script.async = true
-
-      window.onTurnstileLoad = () => renderWidget()
-      document.head.appendChild(script)
-    } else if (window.turnstile) {
-      renderWidget()
-    }
-
-    return () => {
-      if (widgetId.current != null && window.turnstile) {
-        try { window.turnstile.remove(widgetId.current) } catch {}
-        widgetId.current = null
-      }
-    }
-  }, [siteKey, renderWidget])
+    if (!siteKey) { onToken?.(null); return undefined }
+    if (!document.getElementById('cf-turnstile-script')) {
+      const s = document.createElement('script')
+      s.id = 'cf-turnstile-script'
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad'
+      s.async = true
+      window.onTurnstileLoad = () => render()
+      document.head.appendChild(s)
+    } else if (window.turnstile) render()
+    return () => { if (widget.current != null && window.turnstile) { try { window.turnstile.remove(widget.current) } catch {} widget.current = null } }
+  }, [siteKey, render])
 
   if (!siteKey) return null
-
-  return <div ref={containerRef} />
+  return <div ref={box} />
 }
