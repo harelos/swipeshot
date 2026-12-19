@@ -15,7 +15,7 @@ export async function GET() {
     await privateStorageHealthcheck()
     const { data } = await railwayAdmin().from('cleanup_runs').select('started_at, errors').order('started_at', { ascending: false })
     const last = data?.[0] || null
-    return Response.json({ ok: true, database: 'ready', privateStorage: 'ready', lastCleanupAt: last?.started_at || null, lastCleanupErrors: last?.errors ?? null }, { headers: CORS })
+    return Response.json({ ok: true, database: 'ready', privateStorage: 'ready', lastCleanupAt: last?.started_at || null, lastCleanupErrors: last?.errors ?? null, lastRefundCheck: globalThis.__pmVoidedLast || null }, { headers: CORS })
   } catch {
     return Response.json({ ok: false, error: 'Database or private storage unavailable' }, { status: 503, headers: CORS })
   }

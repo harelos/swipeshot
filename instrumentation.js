@@ -3,5 +3,7 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     const { startCleanupSchedule } = await import('./lib/cleanupSchedule.js')
     startCleanupSchedule()
+    const { startVoidedSchedule } = await import('./lib/voidedPurchases.js')
+    startVoidedSchedule()
   }
 }

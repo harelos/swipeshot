@@ -3,6 +3,7 @@ import { railwayAdmin } from '@/lib/railwayClient'
 import { findPlayProduct, getPlayBillingCatalog } from '@/lib/playBillingConfig'
 import { purchaseTokenHash, settlePlayPurchase, verifyPlayPurchase } from '@/lib/googlePlayVerifier'
 import { applyPlayEntitlement } from '@/lib/playEntitlements'
+import { revokeVoidedPurchase } from '@/lib/voidedPurchases'
 
 async function trustedPush(request) {
   const audience = process.env.GOOGLE_PLAY_RTDN_AUDIENCE
@@ -24,6 +25,8 @@ export async function POST(request) {
     if (!purchaseToken) return Response.json({ received: true, ignored: true })
 
     const db = railwayAdmin()
+    // A refund or chargeback arrives as a voided purchase: that is authoritative (same path as the hourly check).
+    if (voided) { await revokeVoidedPurchase(db, { purchaseToken, orderId: voided.orderId || null }); return Response.json({ received: true }) }
     const tokenHash = purchaseTokenHash(purchaseToken)
     const { data: entitlement } = await db.from('play_entitlements').select('profile_id, product_id, product_type, session_id').eq('purchase_token_hash', tokenHash).maybeSingle()
     if (!entitlement) return Response.json({ received: true, ignored: true })
@@ -34,12 +37,9 @@ export async function POST(request) {
     const { data: profile } = await db.from('profiles').select('id, pack, addons').eq('id', entitlement.profile_id).single()
     if (!profile) throw new Error('Profile not found')
 
-    // A refund or chargeback arrives as a voided purchase: that is authoritative.
-    const verification = voided
-      ? { status: 'revoked', paid: false, orderId: voided.orderId || null }
-      : await verifyPlayPurchase({ packageName: catalog.packageName, product, purchaseToken })
+    const verification = await verifyPlayPurchase({ packageName: catalog.packageName, product, purchaseToken })
     await applyPlayEntitlement(db, { profile, product, tokenHash, verification, sessionId: entitlement.session_id })
-    if (!voided) await settlePlayPurchase({ packageName: catalog.packageName, product, purchaseToken, verification })
+    await settlePlayPurchase({ packageName: catalog.packageName, product, purchaseToken, verification })
     return Response.json({ received: true })
   } catch (error) {
     console.error('Play RTDN processing failed:', error?.name || 'unknown')
