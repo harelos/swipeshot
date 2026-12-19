@@ -1,0 +1,9 @@
+node_modules
+.next
+android
+runpod-worker
+tests
+.git
+*.log
+.env*
+!.env.example

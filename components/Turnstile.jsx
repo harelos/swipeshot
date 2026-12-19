@@ -2,7 +2,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 
 /**
- * Invisible Cloudflare Turnstile. The server requires its token to start an
+ * Cloudflare Turnstile that stays hidden unless Cloudflare needs a tap
+ * (appearance "interaction-only"; "invisible" is a widget mode set in the
+ * dashboard, not a size: size "invisible" made render() throw, so no guest
+ * ever got a token, found live 19.12.2026). The server requires its token to start an
  * anonymous free preview (and fails closed in production without a secret).
  * With no site key configured (local preview) it reports null.
  */
@@ -15,7 +18,8 @@ export default function Turnstile({ onToken }) {
     if (!siteKey || !box.current || widget.current != null || !window.turnstile) return
     widget.current = window.turnstile.render(box.current, {
       sitekey: siteKey,
-      size: 'invisible',
+      size: 'flexible',
+      appearance: 'interaction-only',
       theme: 'dark',
       callback: (token) => onToken?.(token),
       'error-callback': () => onToken?.(null),
